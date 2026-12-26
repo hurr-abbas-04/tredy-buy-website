@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TredyBuy - Discover What's Trending</title>
+    <meta name="description" content="Curated trendy products. Discover exciting finds, new arrivals, and upcoming launches at TredyBuy." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#2E1065',
+              accent: '#E01C48',
+              neutral: {
+                50: '#F8F7FA',
+                100: '#F3F1F6',
+                200: '#E9E3EF',
+                300: '#D4C7DD',
+                400: '#A593B3',
+                500: '#7A6A90',
+                600: '#5A4B70',
+                700: '#3E3250',
+                800: '#2B223B',
+                900: '#1C162A',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Manrope', 'sans-serif'],
+            },
+            borderRadius: {
+              xl: '12px',
+              '2xl': '16px',
+              '3xl': '20px',
+            },
+            boxShadow: {
+              soft: '0 4px 20px -6px rgba(46, 16, 101, 0.10)',
+              card: '0 8px 30px -10px rgba(46, 16, 101, 0.08)',
+              accent: '0 8px 24px -6px rgba(224, 28, 72, 0.18)',
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.4s ease-out',
+              'slide-up': 'slideUp 0.5s ease-out',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+            },
+          },
+        },
+      }
+    </script>
+  </head>
+  <body class="bg-white text-neutral-900 font-sans antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

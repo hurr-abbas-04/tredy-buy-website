@@ -1,0 +1,474 @@
+// Prisma schema for TredyBuy - curated trendy-products e-commerce platform
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  ORDER_MANAGER
+  PRODUCT_MANAGER
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  COMING_SOON
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum OrderStatus {
+  ORDER_PLACED
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  BANK_TRANSFER
+}
+
+enum NewsletterStatus {
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+model AdminRole {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  description String?
+  level     Int      @default(0)
+  permissions Json? // array of permission strings
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("roles")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  phone         String?
+  role          UserRole  @default(CUSTOMER)
+  roleId        String?   // links to Role table for RBAC
+  roleRef       AdminRole?  @relation(fields: [roleId], references: [id])
+  isEmailVerified Boolean  @default(false)
+  emailToken    String?
+  emailTokenExpiry DateTime?
+  resetToken    String?
+  resetTokenExpiry DateTime?
+  avatar        String?
+  isActive      Boolean   @default(true)
+  addresses     Address[]
+  orders        Order[]
+  wishlist      Wishlist[]
+  cartItems     CartItem[]
+  reviews       Review[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        String   @default("home") // home, office, other
+  fullName    String
+  phone       String
+  city        String
+  streetAddress String
+  postalCode  String?
+  landmark    String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("addresses")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  image       String?
+  productCount Int    @default(0)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  products    Product[]
+  comingSoon  ComingSoonProduct[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  logo        String?
+  description String?
+  isActive    Boolean  @default(true)
+  products    Product[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("brands")
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  description String?
+  shortDescription String?
+  sku         String        @unique
+  status      ProductStatus @default(DRAFT)
+  price       Decimal       @db.Decimal(12, 2)
+  comparePrice Decimal?     @db.Decimal(12, 2) // original price
+  discountPercent Int?       @default(0)
+  categoryId  String?
+  category    Category?     @relation(fields: [categoryId], references: [id])
+  brandId     String?
+  brand       Brand?        @relation(fields: [brandId], references: [id])
+  stockQuantity Int        @default(0)
+  lowStockThreshold Int    @default(5)
+  weight      Decimal?      @db.Decimal(8, 2) // kg
+  dimensions  String?       // L x W x H
+  variants    Variant[]
+  images      ProductImage[]
+  reviews     Review[]
+  comingSoon  ComingSoonProduct?
+    orderItems  OrderItem[]
+    cartItems   CartItem[]
+    isFeatured  Boolean       @default(false)
+  isTrending  Boolean       @default(false)
+  isNewArrival Boolean      @default(false)
+  wishlists    Wishlist[]
+  inventory    Inventory[]
+  isComingSoonHomepage Boolean @default(false)
+  launchDate  DateTime?     // for coming soon products
+  shippingInfo String?
+  returnInfo String?
+  specifications Json? // key-value specs
+  tags        Json?         // array of strings
+  metaTitle   String?
+  metaDescription String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("products")
+  @@index([status])
+  @@index([categoryId])
+  @@index([slug])
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  url         String
+  alt         String?
+  isPrimary   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@map("product_images")
+  @@index([productId])
+}
+
+model Variant {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  name        String   // e.g. "Color", "Size", "Model"
+  value       String   // e.g. "Red", "Large", "Standard"
+  sku         String?  @unique
+  priceAdjustment Decimal @db.Decimal(12, 2) @default(0)
+  stockQuantity Int    @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+
+  @@map("variants")
+  @@index([productId])
+}
+
+model Inventory {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Int
+  type        String   // IN, OUT, ADJUSTMENT
+  reference   String?  // order id, etc
+  notes       String?
+  createdAt   DateTime @default(now())
+  createdBy   String?  // user id
+
+  @@map("inventory")
+  @@index([productId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id])
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("cart_items")
+  @@index([userId])
+  @@unique([userId, productId, variantId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@map("wishlists")
+  @@index([userId])
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique
+  userId          String?
+  user            User?         @relation(fields: [userId], references: [id])
+  status          OrderStatus   @default(ORDER_PLACED)
+  paymentStatus   PaymentStatus @default(PENDING)
+  paymentMethod   PaymentMethod
+  subtotal        Decimal       @db.Decimal(12, 2)
+  shippingFee     Decimal       @db.Decimal(12, 2) @default(0)
+  taxAmount       Decimal       @db.Decimal(12, 2) @default(0)
+  discountAmount  Decimal       @db.Decimal(12, 2) @default(0)
+  total           Decimal       @db.Decimal(12, 2)
+  currency        String        @default("PKR")
+  couponCode      String?
+  couponId        String?
+  coupon          Coupon?       @relation(fields: [couponId], references: [id])
+  customerFullName String
+  customerEmail   String
+  customerPhone   String
+  deliveryAddress String
+  deliveryCity    String
+  deliveryInstructions String?
+  internalNotes   String?
+  items           OrderItem[]
+  payment         Payment?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("orders")
+  @@index([orderNumber])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id])
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  variantId   String?
+  variant     Variant? @relation(fields: [variantId], references: [id])
+  name        String   // snapshot at order time
+  sku         String?
+  quantity    Int
+  price       Decimal  @db.Decimal(12, 2)
+  total       Decimal  @db.Decimal(12, 2)
+
+  @@map("order_items")
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  amount        Decimal  @db.Decimal(12, 2)
+  transactionId String?
+  providerRef   String?  // payment gateway reference
+  paidAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("payments")
+  @@index([orderId])
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  description     String?
+  type            String   // PERCENTAGE, FIXED
+  value           Decimal  @db.Decimal(12, 2)
+  minOrderValue   Decimal  @db.Decimal(12, 2) @default(0)
+  maxDiscount     Decimal? @db.Decimal(12, 2)
+  usageLimit      Int?     // total uses
+  usageCount      Int      @default(0)
+  perUserLimit    Int      @default(1)
+  startsAt        DateTime?
+  expiresAt       DateTime?
+  isActive        Boolean  @default(true)
+  applicableProductIds Json? // array of product ids if restricted
+  applicableCategoryIds Json? // array of category ids if restricted
+  orders          Order[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("coupons")
+  @@index([code])
+  @@index([isActive])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int      // 1-5
+  title     String?
+  comment   String?
+  isVerified Boolean  @default(false) // verified purchase
+  isApproved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("reviews")
+  @@index([productId])
+  @@index([userId])
+  @@unique([productId, userId])
+}
+
+model WishlistItem {
+  // Kept for backward compatibility; use Wishlist model
+  @@ignore
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  status    NewsletterStatus @default(ACTIVE)
+  subscribedAt DateTime @default(now())
+  unsubscribedAt DateTime?
+  token     String?  // unsubscribe token
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+  @@index([email])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  isReplied Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+  @@index([createdAt])
+}
+
+model StoreSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("store_settings")
+}
+
+model Banner {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  image       String
+  ctaText     String?
+  ctaLink     String?
+  position    String   // hero, announcement, promo
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("banners")
+  @@index([position])
+  @@index([isActive])
+}
+
+model ComingSoonProduct {
+  id          String   @id @default(cuid())
+  name        String?
+  slug        String   @unique
+  description String?
+  teaserImage String
+  launchDate  DateTime?
+  isVisibleHomepage Boolean @default(true)
+  isPublished   Boolean  @default(false) // when published, becomes a Product
+  productId   String?  @unique // links to Product when published
+  product     Product? @relation(fields: [productId], references: [id])
+  price       Decimal? @db.Decimal(12, 2)
+  comparePrice Decimal? @db.Decimal(12, 2)
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("coming_soon_products")
+  @@index([slug])
+  @@index([isPublished])
+  @@index([isVisibleHomepage])
+}

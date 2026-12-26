@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" aria-label="TredyBuy">
+  <defs>
+    <style>
+      .tb-mark { fill: #FFFFFF; }
+      .tb-accent { fill: #E01C48; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="200" height="48" rx="12" fill="#2E1065" />
+  <path class="tb-mark" d="M56 18h14v14h-14zM78 32H64v-14h14zM94 32h-16v-6h16zM118 32h-4v-18h4zM142 32h-18v-14h18zM52 32h18v-4h-18z" />
+  <circle cx="174" cy="24" r="8" class="tb-accent" />
+  <path class="tb-mark" d="M170 20h8v8h-8z" />
+</svg>

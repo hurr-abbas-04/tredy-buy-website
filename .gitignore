@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+*.env
+.env
+.env.local
+*.log
+npm-debug.log*
+uploads/
+coverage/
+.turbo/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.pem

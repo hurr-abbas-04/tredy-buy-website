@@ -1,0 +1,25 @@
+{
+  "name": "tredy-buy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TredyBuy curated trendy-products e-commerce platform",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "install:all": "npm install && npm install --workspace client && npm install --workspace server",
+    "dev": "concurrently \"npm:dev:client\" \"npm:dev:server\"",
+    "dev:client": "npm run dev --workspace client",
+    "dev:server": "npm run dev --workspace server",
+    "build": "npm run build --workspace client && npm run build --workspace server",
+    "start": "npm start --workspace server",
+    "prisma:generate": "npm run prisma:generate --workspace server",
+    "prisma:migrate": "npm run prisma:migrate --workspace server",
+    "prisma:seed": "npm run prisma:seed --workspace server",
+    "setup": "npm run install:all && npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
