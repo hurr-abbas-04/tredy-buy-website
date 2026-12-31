@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom'
+import React from 'react'
+import { Link } from 'react-router-dom'
 
 interface ButtonProps {
   variant?: 'primary' | 'accent' | 'secondary' | 'outline'
@@ -23,7 +24,6 @@ export function Button({
   href,
   type = 'button',
 }: ButtonProps) {
-  const navigate = useNavigate()
   const base = 'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none'
 
   const variants = {
@@ -39,18 +39,26 @@ export function Button({
     lg: 'px-8 py-4 text-lg',
   }
 
-  const Component = asChild || href ? Link : 'button'
+  const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`
+
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<{ className?: string }>
+    return React.cloneElement(child, {
+      className: `${classes} ${child.props.className || ''}`.trim(),
+    })
+  }
+
+  if (href) {
+    return (
+      <Link to={href} className={classes} onClick={onClick}>
+        {children}
+      </Link>
+    )
+  }
 
   return (
-    <Component
-      to={asChild ? href : undefined}
-      href={href && !asChild ? href : undefined}
-      onClick={onClick}
-      disabled={disabled}
-      type={asChild || href ? undefined : type}
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
-    >
+    <button type={type} disabled={disabled} onClick={onClick} className={classes}>
       {children}
-    </Component>
+    </button>
   )
 }

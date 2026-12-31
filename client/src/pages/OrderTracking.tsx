@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { formatPrice } from '../lib/utils'
 import { Button } from '../components/ui/Button'
-import { Search, Lock, Truck } from 'lucide-react'
+import { Search, Check, Truck } from 'lucide-react'
 
 export default function OrderTracking() {
   const [orderNumber, setOrderNumber] = useState('')
@@ -79,7 +80,7 @@ export default function OrderTracking() {
                     <div className="absolute top-1/2 left-0 right-0 h-1 bg-neutral-200 -translate-y-1/2"></div>
                     <div className="relative flex justify-between">
                       {steps.map((step, i) => {
-                        const currentStep = steps.indexOf(order.status.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase()))
+                        const currentStep = steps.indexOf(order.status.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()))
                         const active = i <= currentStep
                         return (
                           <div key={i} className="flex flex-col items-center">

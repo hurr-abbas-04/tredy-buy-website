@@ -1,5 +1,5 @@
-import { Menu, X, ShoppingCart, Heart, User } from 'lucide-react'
-import { useAuth } from '../../lib/auth'
+import { useState } from 'react'
+import { Menu, X, ShoppingCart, Heart } from 'lucide-react'
 
 export function NavMobile({ navLinks, user, logout }: { navLinks: any[]; user: any; logout: () => void }) {
   const [open, setOpen] = useState(false)

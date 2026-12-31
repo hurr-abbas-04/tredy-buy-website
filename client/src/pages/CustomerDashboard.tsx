@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useCart } from '../lib/cart'
 import { formatPrice } from '../lib/utils'
 import { Button } from '../components/ui/Button'
 import { User, Package, Heart, LogOut, MapPin, Settings, Shield } from 'lucide-react'
 
 export default function CustomerDashboard() {
   const { user, logout } = useAuth()
+  const { add: addToCart } = useCart()
   const [orders, setOrders] = useState<any[]>([])
   const [wishlist, setWishlist] = useState<any[]>([])
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'addresses' | 'settings'>('overview')
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'addresses' | 'settings' | 'wishlist'>('overview')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -138,7 +140,7 @@ export default function CustomerDashboard() {
                             <p className="text-sm font-medium">{item.product?.name}</p>
                             <p className="text-sm text-neutral-600">{formatPrice(item.product?.price || 0)}</p>
                           </div>
-                          <Button size="sm" onClick={() => { addToCart({ productId: item.productId, quantity: 1 }); loadData() }}>Add to Cart</Button>
+                          <Button size="sm" onClick={() => { addToCart({ productId: item.productId, quantity: 1, product: item.product }); loadData() }}>Add to Cart</Button>
                         </div>
                       ))}
                     </div>

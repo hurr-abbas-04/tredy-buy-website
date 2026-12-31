@@ -55,7 +55,7 @@ export default function Home() {
   }
 
   const handleAddToCart = (product: any) => {
-    addToCart({ productId: product.id, quantity: 1 })
+    addToCart({ productId: product.id, quantity: 1, product })
   }
 
   if (loading) {
@@ -258,7 +258,7 @@ function ProductCard({ product }: { product: any }) {
           </div>
         </Link>
         <div className="flex gap-2 mt-4">
-          <Button size="sm" variant="outline" onClick={() => addToCart({ productId: product.id, quantity: 1 })}>
+          <Button size="sm" variant="outline" onClick={() => addToCart({ productId: product.id, quantity: 1, product })}>
             Add to Cart
           </Button>
         </div>
